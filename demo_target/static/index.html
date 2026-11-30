@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Lab (intentionally vulnerable)</title><link rel="stylesheet" href="/static/styles.css"></head>
+<body>
+<div class="warn">INTENTIONALLY VULNERABLE LOCAL LAB. Synthetic data for AccessLens demonstrations only.</div>
+<main>
+  <h1>Invoice Lab</h1>
+  <section><h2>1. Sign in as</h2>
+    <div class="row"><button data-user="alice">Alice</button><button data-user="bob">Bob</button><button data-user="admin">Admin</button>
+      <span id="who">not signed in</span></div></section>
+  <section><h2>2. My invoices</h2><button id="list">Load my invoices</button><ul id="mine"></ul></section>
+  <section><h2>3. View or edit an invoice by id</h2>
+    <div class="row">
+      <label>Endpoint <select id="mode"><option value="vuln">vulnerable (/api/vuln)</option><option value="secure">secure (/api/secure)</option></select></label>
+      <label>Invoice id <input id="iid" type="number" value="101"></label>
+      <label>New amount <input id="amount" type="number" value="0"></label>
+    </div>
+    <div class="row"><button id="view">View invoice</button><button id="edit">Edit invoice</button><button id="doc">View document 50</button><button id="adm">Open admin users</button><button id="reset">Reset lab</button></div>
+  </section>
+  <section><h2>Last response</h2><pre id="out">(nothing yet)</pre></section>
+</main>
+<script src="/static/app.js"></script></body></html>

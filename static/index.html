@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AccessLens - Passive Access-Control Analyzer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/styles.css">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+</head>
+<body class="gs">
+<header class="topbar">
+  <div class="brand">
+    <div class="wordmark">ACCESSLENS</div>
+    <div class="tagline">PASSIVE ACCESS-CONTROL ANALYZER</div>
+  </div>
+  <div class="flex items-center gap-3 flex-wrap">
+    <span id="pill-engine" class="pill" title="Which engine produced the last analysis">engine: none yet</span>
+    <span id="pill-ext" class="pill pill-off" title="Chrome extension heartbeat">extension: disconnected</span>
+    <span class="pill pill-on"><i class="dot"></i>SYSTEM ONLINE</span>
+  </div>
+</header>
+
+<nav class="rail" id="nav">
+  <button data-view="overview" class="active">Dashboard Overview</button>
+  <button data-view="capture">Session Capture</button>
+  <button data-view="sessions">Recorded Sessions</button>
+  <button data-view="hypotheses">Test Plan (AI hypotheses)</button>
+  <button data-view="candidates">Objects to Test Next</button>
+  <button data-view="graph">Access-Control Graph</button>
+  <button data-view="findings">Security Findings</button>
+  <button data-view="history">Analysis History</button>
+  <button data-view="settings">Settings</button>
+</nav>
+
+<main class="main">
+  <div id="banner-synthetic" class="banner banner-synth hidden">Synthetic demonstration data. These sessions were not captured from a real application. The result is deterministic and reproducible.</div>
+  <div id="banner-msg" class="banner hidden"></div>
+
+  <!-- Overview + Graph share one view -->
+  <section id="view-graph" class="view">
+    <div id="kpis" class="kpis">
+      <div class="kpi"><span class="kpi-v" id="k-status">Idle</span><span class="kpi-l">analysis status</span></div>
+      <div class="kpi"><span class="kpi-v" id="k-events">0</span><span class="kpi-l">events processed</span></div>
+      <div class="kpi"><span class="kpi-v" id="k-resources">0</span><span class="kpi-l">resources identified</span></div>
+      <div class="kpi"><span class="kpi-v" id="k-roles">0</span><span class="kpi-l">roles identified</span></div>
+      <div class="kpi"><span class="kpi-v" id="k-candidates">0</span><span class="kpi-l">objects to test next</span></div>
+      <div class="kpi kpi-warn"><span class="kpi-v" id="k-potential">0</span><span class="kpi-l">potential findings</span></div>
+      <div class="kpi kpi-crit"><span class="kpi-v" id="k-confirmed">0</span><span class="kpi-l">confirmed findings</span></div>
+      <div class="kpi"><span class="kpi-v" id="k-time">0 ms</span><span class="kpi-l">analysis time</span></div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn btn-primary" id="btn-demo">Run Demo Analysis</button>
+      <div class="chips" id="filters" role="group" aria-label="Risk filter">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip c-green" data-filter="normal">Normal</button>
+        <button class="chip c-yellow" data-filter="info">Informational</button>
+        <button class="chip c-orange" data-filter="medium">Medium</button>
+        <button class="chip c-red" data-filter="critical">Critical</button>
+      </div>
+      <label class="check"><input type="checkbox" id="only-suspicious"> Only suspicious or confirmed</label>
+      <button class="btn btn-ghost" id="btn-fit">Fit view</button>
+    </div>
+
+    <div class="graph-wrap">
+      <div class="panel graph-panel">
+        <div id="graph"></div>
+        <div id="graph-empty" class="graph-empty">
+          <div class="graph-empty-title">No access-control graph yet</div>
+          <p>Run the synthetic demo, or record two sessions with the Chrome extension and analyze them.</p>
+          <button class="btn btn-primary" id="btn-demo-2">Run Demo Analysis</button>
+        </div>
+        <div class="legend" id="legend">
+          <span><i style="background:#00FF66"></i>legitimate</span><span><i style="background:#FFE600"></i>informational</span>
+          <span><i style="background:#FF6600"></i>suspicious / read</span><span><i style="background:#FF0055"></i>critical</span>
+          <span class="legend-shapes">hexagon user, cylinder resource, box endpoint</span>
+        </div>
+      </div>
+      <aside class="panel detail" id="detail" aria-live="polite">
+        <div class="detail-empty">Select an edge to see the HTTP operation and its evidence, or a node to see its connections.</div>
+      </aside>
+    </div>
+
+    <div id="overview-findings" class="mt">
+      <h2 class="h2">Top findings</h2>
+      <div id="top-findings"></div>
+    </div>
+  </section>
+
+  <section id="view-hypotheses" class="view hidden">
+    <h1 class="h1">Test plan: AI hypotheses about human misconfiguration</h1>
+    <p class="note">The model reads a compact <em>profile</em> of the application (endpoints, who called them, which
+      fields the client controls, flows, API versions, per-role differences) &mdash; never raw traffic &mdash; and
+      proposes where an owner or developer may have made a configuration mistake. <strong>A hypothesis is a
+      question, not a finding.</strong> Do the manual test it describes while recording, then analyze again:
+      AccessLens judges each hypothesis deterministically, without any LLM, on requests recorded <em>after</em> it was
+      issued. <span class="mono">SUPPORTED</span> = the suspected behaviour was reproduced (you decide whether it is a
+      real issue); <span class="mono">NOT REPRODUCED</span> = the test was done and the app behaved correctly;
+      <span class="mono">UNTESTED</span> = no matching request recorded yet. The moment a hypothesis resolves,
+      AccessLens asks the model once more, in the same analysis, whether that result points to a next step: a
+      SUPPORTED lead gets a deepening follow-up (a sibling field, endpoint or extreme value), a NOT REPRODUCED one
+      gets an adjusted retry (a different field/account/scenario) only when there is a genuinely new angle. Each
+      card shows what it follows up on, so the test plan grows into a chain rather than a flat list.</p>
+    <div id="hyp-meta" class="note"></div>
+    <div id="hyp-list"></div>
+    <div id="hyp-empty" class="muted hidden">No hypotheses yet. Enable the external LLM in <em>Recorded Sessions &rarr; Analysis setup</em> and run an analysis.</div>
+  </section>
+
+  <section id="view-candidates" class="view hidden">
+    <h1 class="h1">Objects to test next</h1>
+    <p class="note">AccessLens never opens these itself. Each row is an object it saw one account own but no
+      <em>other</em> account has tried yet. Sign in as a second account, open it the same way a normal user would
+      (same URL shape, same UI action), and record that too — then re-run the analysis. If the response contains
+      that object's data, or any of the first account's own personal details, AccessLens will mark it CONFIRMED.</p>
+    <div class="panel pad">
+      <table class="tbl" id="candidates-table">
+        <thead><tr><th>Object</th><th>Belongs to</th><th>Try this request</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div id="candidates-empty" class="muted hidden">No untested objects from the last analysis, or no analysis has run yet.</div>
+    </div>
+
+    <h2 class="h2 mt">AI-suggested (needs your judgement)</h2>
+    <p class="note">These come only from the optional LLM review, and only when it's enabled: identifiers the rule
+      above can't see because they're not a number in the URL — they're inside a JSON field instead. Every value
+      shown here is verified to appear verbatim in the cited event, but <strong>unlike the table above, whether
+      it's really a useful object to test is the model's guess, not a structural fact</strong> — judge it yourself
+      before trying it.</p>
+    <div class="panel pad">
+      <table class="tbl" id="ai-candidates-table">
+        <thead><tr><th>Account</th><th>Field</th><th>Value</th><th>Guessed type</th><th>Why</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div id="ai-candidates-empty" class="muted">No AI-suggested candidates (LLM review wasn't used for the last analysis, or found nothing).</div>
+    </div>
+  </section>
+
+  <section id="view-capture" class="view hidden">
+    <h1 class="h1">Session Capture</h1>
+    <div class="grid2">
+      <div class="panel pad">
+        <h2 class="h2">Capture status</h2>
+        <dl class="kv">
+          <dt>Extension</dt><dd id="cap-ext">disconnected</dd>
+          <dt>Recording</dt><dd id="cap-state">IDLE</dd>
+          <dt>Target domain</dt><dd id="cap-target">-</dd>
+          <dt>Assessment</dt><dd id="cap-assessment">-</dd>
+          <dt>Active role</dt><dd id="cap-role">-</dd>
+          <dt>Recorded requests</dt><dd id="cap-count">0</dd>
+          <dt>Session duration</dt><dd id="cap-duration">-</dd>
+        </dl>
+        <div class="flex gap-2 flex-wrap mt">
+          <button class="btn btn-rec" id="btn-start">🔴 START LOGGING HTTP ACTIVITY</button>
+          <button class="btn btn-stop" id="btn-stop">⏹ STOP &amp; ANALYZE SESSION</button>
+        </div>
+        <p class="note" id="cap-note">Recording of real websites is controlled by the AccessLens Chrome extension. This dashboard cannot observe another site's traffic.</p>
+      </div>
+      <div class="panel pad">
+        <h2 class="h2">How to record</h2>
+        <ol class="steps">
+          <li>Open the target application you are authorized to test, in a Chrome tab, signed in as Account 1.</li>
+          <li>Open the AccessLens extension, name the assessment, set role "Account 1", start logging, and browse normally (profile, orders, settings). Stop.</li>
+          <li>Sign out, sign in as Account 2, start a new recording under the same assessment name with role "Account 2", and browse your own account normally. Stop.</li>
+          <li>Run the analysis. Check <strong>Objects to Test Next</strong>: it lists Account 1's objects that Account 2 hasn't tried yet.</li>
+          <li>While still recording as Account 2, manually open one or two of those listed URLs/requests. This one step is on you — AccessLens only observes, it never substitutes or requests on your behalf.</li>
+          <li>Stop and re-analyze. A successful cross-account access is reported as CONFIRMED with full evidence.</li>
+        </ol>
+        <p class="note">AccessLens can also flag a leak with zero manual steps when one account's own data (e.g. an email) turns up in the other account's ordinary responses. Only page-originated fetch/XHR to the approved origin are captured; see Settings for limitations.</p>
+      </div>
+    </div>
+    <div class="panel pad mt">
+      <h2 class="h2">Live HTTP activity</h2>
+      <div id="feed" class="feed"><div class="muted">Waiting for events…</div></div>
+    </div>
+  </section>
+
+  <section id="view-sessions" class="view hidden">
+    <h1 class="h1">Recorded Sessions</h1>
+    <div class="panel pad">
+      <table class="tbl" id="sessions-table">
+        <thead><tr><th></th><th>Session</th><th>Role</th><th>Assessment</th><th>Requests</th><th>Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div id="sessions-empty" class="muted hidden">No sessions recorded yet. Record with the extension, or run the demo.</div>
+    </div>
+    <div class="panel pad mt">
+      <h2 class="h2">Analysis setup</h2>
+      <label class="check"><input type="checkbox" id="policy-on"> Enforce the authorization policy below. I declare these rules are the application's intended policy.</label>
+      <p class="note">Without a declared policy AccessLens can report only POTENTIAL findings. It never invents a policy.</p>
+      <textarea id="policy-text" class="code" rows="12" spellcheck="false" aria-label="Authorization policy JSON"></textarea>
+      <div class="flex gap-2 flex-wrap mt">
+        <button class="btn btn-ghost" id="btn-policy-template">Load strict-ownership template</button>
+        <label class="check"><input type="checkbox" id="use-llm" disabled> Use external LLM (misconfiguration hypotheses + business-logic review)</label>
+        <p class="note">Every deterministic check (cross-account access, leak matching, secrets, excessive exposure, weak
+          validation, configuration, predictable IDs) always runs locally and needs no LLM. This option sends a
+          compact, sanitized <em>site profile</em> (no raw bodies) to the model, which proposes hypotheses about
+          human-made misconfiguration with a manual test plan (see <em>Test Plan</em>), plus business-logic and
+          semantic-exposure findings capped at POTENTIAL. Every cited event is checked against what was actually
+          recorded, and hypotheses are later judged by deterministic verifiers on fresh traffic.</p>
+        <span id="llm-note" class="note"></span>
+      </div>
+      <div class="mt">
+        <label class="lbl">Compare against a saved baseline (optional)</label>
+        <p class="note">Record the same flow again after a deploy and pick the earlier recording here.
+          AccessLens diffs field names/shapes (never values) between the two - a field that's newly echoed back
+          or a secret that's newly exposed is reported immediately, no LLM needed; with the LLM enabled, the
+          rest of what changed is offered to it as grounding for <em>deploy_regression</em> hypotheses.</p>
+        <div class="flex gap-2 flex-wrap">
+          <input id="baseline-assessment" class="code" style="max-width:260px" placeholder="Assessment name" />
+          <button class="btn btn-ghost" id="btn-refresh-baselines">Refresh list</button>
+          <select id="baseline-select"><option value="">No baseline (plain analysis)</option></select>
+          <button class="btn btn-ghost" id="btn-save-baseline">Save selected sessions as a new baseline</button>
+        </div>
+      </div>
+      <div class="flex gap-2 mt"><button class="btn btn-primary" id="btn-analyze">Analyze selected sessions</button><span id="analyze-msg" class="note"></span></div>
+    </div>
+  </section>
+
+  <section id="view-findings" class="view hidden">
+    <h1 class="h1">Security Findings</h1>
+    <div id="findings-meta" class="note"></div>
+    <div id="findings-list"></div>
+  </section>
+
+  <section id="view-history" class="view hidden">
+    <h1 class="h1">Analysis History</h1>
+    <div class="panel pad"><table class="tbl" id="history-table">
+      <thead><tr><th>When</th><th>Assessment</th><th>Engine</th><th>Events</th><th>Confirmed</th><th>Potential</th><th></th></tr></thead><tbody></tbody></table>
+      <div id="history-empty" class="muted hidden">No analyses yet.</div></div>
+  </section>
+
+  <section id="view-settings" class="view hidden">
+    <h1 class="h1">Settings</h1>
+    <div class="grid2">
+      <div class="panel pad"><h2 class="h2">Analysis engine</h2><dl class="kv" id="cfg-engine"></dl>
+        <p class="note">Edit <code>.env</code> and restart the backend to change these. API keys live only on the server and never reach this page.</p></div>
+      <div class="panel pad"><h2 class="h2">Privacy and safety</h2>
+        <ul class="plain">
+          <li>Recording starts only after an explicit click and only for the approved origin.</li>
+          <li>Cookies, tokens, passwords and headers are never captured; bodies are redacted twice (extension and server) and size-limited.</li>
+          <li>The extension only observes. It never modifies, blocks, replays or generates requests.</li>
+          <li>Use AccessLens only on systems you own or are explicitly authorized to test.</li>
+        </ul></div>
+    </div>
+    <div class="panel pad mt"><h2 class="h2">Capture limitations</h2>
+      <ul class="plain">
+        <li>Observed: page-originated <code>fetch()</code> and <code>XMLHttpRequest</code> to the approved origin.</li>
+        <li>Not observed: top-level navigations and form posts, Web Workers and Service Workers, WebSockets, EventSource, <code>sendBeacon</code>, cross-origin requests, opaque or binary response bodies.</li>
+        <li>Requests made before instrumentation was injected (before recording started) are not seen.</li>
+        <li>More coverage gives AccessLens more context but does not guarantee that more vulnerabilities are found.</li>
+      </ul></div>
+  </section>
+</main>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script>
+  window.__gsLoadVis = function () {
+    var s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.9/standalone/umd/vis-network.min.js";
+    s.onload = function () { window.dispatchEvent(new Event("vis-ready")); };
+    s.onerror = function () { window.dispatchEvent(new Event("vis-failed")); };
+    document.head.appendChild(s);
+  };
+</script>
+<script src="/static/vendor/vis-network.min.js" onload="window.dispatchEvent(new Event('vis-ready'))" onerror="window.__gsLoadVis()"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

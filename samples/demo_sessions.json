@@ -1,0 +1,332 @@
+{
+ "synthetic": true,
+ "assessment": "DEMO - Synthetic Invoice Lab",
+ "target": "http://127.0.0.1:8001",
+ "note": "Synthetic, deterministic demonstration data. Not captured from a real application.",
+ "policy": {
+  "name": "Synthetic demo policy",
+  "default": null,
+  "resource_types": {
+   "invoice": {
+    "owner": [
+     "read",
+     "write",
+     "delete"
+    ],
+    "admin": [
+     "read",
+     "write",
+     "delete"
+    ],
+    "other": []
+   }
+  },
+  "admin_only_prefixes": [
+   "/api/admin"
+  ],
+  "admin_actors": [
+   "admin"
+  ],
+  "identities": {},
+  "ownership": {}
+ },
+ "sessions": [
+  {
+   "id": "demo-alice",
+   "role": "User A",
+   "actor": "alice",
+   "events": [
+    {
+     "id": "demo_evt_001",
+     "ts": 1767225604000,
+     "method": "POST",
+     "url": "http://127.0.0.1:8001/api/login",
+     "status": 200,
+     "req_content_type": "application/json",
+     "res_content_type": "application/json",
+     "req_body": "{\"user\":\"alice\",\"password\":\"alice-demo-pw\"}",
+     "res_body": "{\"user\":\"alice\",\"token\":\"demo-token-alice-1234\"}",
+     "duration_ms": 9
+    },
+    {
+     "id": "demo_evt_002",
+     "ts": 1767225608000,
+     "method": "GET",
+     "url": "http://127.0.0.1:8001/api/invoices",
+     "status": 200,
+     "req_content_type": null,
+     "res_content_type": "application/json",
+     "req_body": null,
+     "res_body": "[{\"id\":101,\"owner_id\":\"alice\",\"amount\":500}]",
+     "duration_ms": 10
+    },
+    {
+     "id": "demo_evt_003",
+     "ts": 1767225612000,
+     "method": "GET",
+     "url": "http://127.0.0.1:8001/api/vuln/invoices/101",
+     "status": 200,
+     "req_content_type": null,
+     "res_content_type": "application/json",
+     "req_body": null,
+     "res_body": "{\"id\":101,\"owner_id\":\"alice\",\"amount\":500}",
+     "duration_ms": 11
+    },
+    {
+     "id": "demo_evt_004",
+     "ts": 1767225616000,
+     "method": "PUT",
+     "url": "http://127.0.0.1:8001/api/vuln/invoices/101",
+     "status": 200,
+     "req_content_type": "application/json",
+     "res_content_type": "application/json",
+     "req_body": "{\"amount\":550}",
+     "res_body": "{\"id\":101,\"owner_id\":\"alice\",\"amount\":550}",
+     "duration_ms": 12
+    },
+    {
+     "id": "demo_evt_005",
+     "ts": 1767225620000,
+     "method": "GET",
+     "url": "http://127.0.0.1:8001/api/vuln/documents/50",
+     "status": 200,
+     "req_content_type": null,
+     "res_content_type": "application/json",
+     "req_body": null,
+     "res_body": "{\"id\":50,\"owner_id\":\"alice\",\"title\":\"Contract draft\"}",
+     "duration_ms": 13
+    },
+    {
+     "id": "demo_evt_006",
+     "ts": 1767225624000,
+     "method": "GET",
+     "url": "http://127.0.0.1:8001/api/secure/invoices/101",
+     "status": 200,
+     "req_content_type": null,
+     "res_content_type": "application/json",
+     "req_body": null,
+     "res_body": "{\"id\":101,\"owner_id\":\"alice\",\"amount\":550}",
+     "duration_ms": 14
+    },
+    {
+     "id": "demo_evt_017",
+     "ts": 1767225668000,
+     "method": "GET",
+     "url": "http://127.0.0.1:8001/api/vuln/invoices/101",
+     "status": 200,
+     "req_content_type": null,
+     "res_content_type": "application/json",
+     "req_body": null,
+     "res_body": "{\"id\":101,\"owner_id\":\"alice\",\"amount\":0}",
+     "duration_ms": 11
+    },
+    {
+     "id": "demo_evt_022",
+     "ts": 1767225688000,
+     "method": "GET",
+     "url": "http://127.0.0.1:8001/api/me",
+     "status": 200,
+     "req_content_type": null,
+     "res_content_type": "application/json",
+     "req_body": null,
+     "res_body": "{\"id\": \"alice\", \"email\": \"alice.w@example.com\", \"name\": \"Alice W\"}",
+     "duration_ms": 9
+    }
+   ]
+  },
+  {
+   "id": "demo-bob",
+   "role": "User B",
+   "actor": "bob",
+   "events": [
+    {
+     "id": "demo_evt_007",
+     "ts": 1767225628000,
+     "method": "POST",
+     "url": "http://127.0.0.1:8001/api/login",
+     "status": 200,
+     "req_content_type": "application/json",
+     "res_content_type": "application/json",
+     "req_body": "{\"user\":\"bob\",\"password\":\"bob-demo-pw\"}",
+     "res_body": "{\"user\":\"bob\",\"token\":\"demo-token-bob-5678\"}",
+     "duration_ms": 8
+    },
+    {
+     "id": "demo_evt_008",
+     "ts": 1767225632000,
+     "method": "GET",
+     "url": "http://127.0.0.1:8001/api/invoices",
+     "status": 200,
+     "req_content_type": null,
+     "res_content_type": "application/json",
+     "req_body": null,
+     "res_body": "[{\"id\":202,\"owner_id\":\"bob\",\"amount\":300}]",
+     "duration_ms": 9
+    },
+    {
+     "id": "demo_evt_009",
+     "ts": 1767225636000,
+     "method": "GET",
+     "url": "http://127.0.0.1:8001/api/vuln/invoices/202",
+     "status": 200,
+     "req_content_type": null,
+     "res_content_type": "application/json",
+     "req_body": null,
+     "res_body": "{\"id\":202,\"owner_id\":\"bob\",\"amount\":300}",
+     "duration_ms": 10
+    },
+    {
+     "id": "demo_evt_010",
+     "ts": 1767225640000,
+     "method": "PUT",
+     "url": "http://127.0.0.1:8001/api/vuln/invoices/202",
+     "status": 200,
+     "req_content_type": "application/json",
+     "res_content_type": "application/json",
+     "req_body": "{\"amount\":320}",
+     "res_body": "{\"id\":202,\"owner_id\":\"bob\",\"amount\":320}",
+     "duration_ms": 11
+    },
+    {
+     "id": "demo_evt_011",
+     "ts": 1767225644000,
+     "method": "GET",
+     "url": "http://127.0.0.1:8001/api/vuln/invoices/101",
+     "status": 200,
+     "req_content_type": null,
+     "res_content_type": "application/json",
+     "req_body": null,
+     "res_body": "{\"id\":101,\"owner_id\":\"alice\",\"amount\":550}",
+     "duration_ms": 12
+    },
+    {
+     "id": "demo_evt_012",
+     "ts": 1767225648000,
+     "method": "PUT",
+     "url": "http://127.0.0.1:8001/api/vuln/invoices/101",
+     "status": 200,
+     "req_content_type": "application/json",
+     "res_content_type": "application/json",
+     "req_body": "{\"amount\":0}",
+     "res_body": "{\"id\":101,\"owner_id\":\"alice\",\"amount\":0}",
+     "duration_ms": 13
+    },
+    {
+     "id": "demo_evt_013",
+     "ts": 1767225652000,
+     "method": "GET",
+     "url": "http://127.0.0.1:8001/api/vuln/documents/50",
+     "status": 200,
+     "req_content_type": null,
+     "res_content_type": "application/json",
+     "req_body": null,
+     "res_body": "{\"id\":50,\"owner_id\":\"alice\",\"title\":\"Contract draft\"}",
+     "duration_ms": 14
+    },
+    {
+     "id": "demo_evt_014",
+     "ts": 1767225656000,
+     "method": "GET",
+     "url": "http://127.0.0.1:8001/api/secure/invoices/101",
+     "status": 403,
+     "req_content_type": null,
+     "res_content_type": "application/json",
+     "req_body": null,
+     "res_body": "{\"error\":\"forbidden\"}",
+     "duration_ms": 8
+    },
+    {
+     "id": "demo_evt_015",
+     "ts": 1767225660000,
+     "method": "PUT",
+     "url": "http://127.0.0.1:8001/api/secure/invoices/101",
+     "status": 403,
+     "req_content_type": "application/json",
+     "res_content_type": "application/json",
+     "req_body": "{\"amount\":0}",
+     "res_body": "{\"error\":\"forbidden\"}",
+     "duration_ms": 9
+    },
+    {
+     "id": "demo_evt_016",
+     "ts": 1767225664000,
+     "method": "GET",
+     "url": "http://127.0.0.1:8001/api/admin/users",
+     "status": 403,
+     "req_content_type": null,
+     "res_content_type": "application/json",
+     "req_body": null,
+     "res_body": "{\"error\":\"forbidden\"}",
+     "duration_ms": 10
+    },
+    {
+     "id": "demo_evt_023",
+     "ts": 1767225692000,
+     "method": "GET",
+     "url": "http://127.0.0.1:8001/api/v2/checkout-details",
+     "status": 200,
+     "req_content_type": null,
+     "res_content_type": "application/json",
+     "req_body": null,
+     "res_body": "{\"cart_id\": 9, \"contact_email\": \"alice.w@example.com\"}",
+     "duration_ms": 11
+    }
+   ]
+  },
+  {
+   "id": "demo-admin",
+   "role": "Administrator",
+   "actor": "admin",
+   "events": [
+    {
+     "id": "demo_evt_018",
+     "ts": 1767225672000,
+     "method": "POST",
+     "url": "http://127.0.0.1:8001/api/login",
+     "status": 200,
+     "req_content_type": "application/json",
+     "res_content_type": "application/json",
+     "req_body": "{\"user\":\"admin\",\"password\":\"admin-demo-pw\"}",
+     "res_body": "{\"user\":\"admin\",\"token\":\"demo-token-admin-9999\"}",
+     "duration_ms": 12
+    },
+    {
+     "id": "demo_evt_019",
+     "ts": 1767225676000,
+     "method": "GET",
+     "url": "http://127.0.0.1:8001/api/vuln/invoices/101",
+     "status": 200,
+     "req_content_type": null,
+     "res_content_type": "application/json",
+     "req_body": null,
+     "res_body": "{\"id\":101,\"owner_id\":\"alice\",\"amount\":0}",
+     "duration_ms": 13
+    },
+    {
+     "id": "demo_evt_020",
+     "ts": 1767225680000,
+     "method": "GET",
+     "url": "http://127.0.0.1:8001/api/vuln/invoices/202",
+     "status": 200,
+     "req_content_type": null,
+     "res_content_type": "application/json",
+     "req_body": null,
+     "res_body": "{\"id\":202,\"owner_id\":\"bob\",\"amount\":320}",
+     "duration_ms": 14
+    },
+    {
+     "id": "demo_evt_021",
+     "ts": 1767225684000,
+     "method": "GET",
+     "url": "http://127.0.0.1:8001/api/admin/users",
+     "status": 200,
+     "req_content_type": null,
+     "res_content_type": "application/json",
+     "req_body": null,
+     "res_body": "[{\"id\":1,\"name\":\"alice\"},{\"id\":2,\"name\":\"bob\"}]",
+     "duration_ms": 8
+    }
+   ]
+  }
+ ]
+}

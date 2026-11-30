@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "AccessLens Capture",
+  "version": "0.1.0",
+  "description": "Passively records page-originated fetch/XHR activity of an authorized target site and sends redacted samples to a local AccessLens backend. Never modifies, blocks or replays requests.",
+  "minimum_chrome_version": "111",
+  "permissions": ["activeTab", "scripting", "storage", "alarms"],
+  "host_permissions": ["http://127.0.0.1:8000/*", "http://localhost:8000/*"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "background": { "service_worker": "service_worker.js" },
+  "action": { "default_title": "AccessLens Capture", "default_popup": "popup.html" }
+}

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>AccessLens Capture</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <div class="brand">ACCESSLENS CAPTURE</div>
+  <dl>
+    <dt>Target</dt><dd id="target">-</dd>
+    <dt>Status</dt><dd id="status" class="idle">IDLE</dd>
+    <dt>Recorded Requests</dt><dd id="count">0</dd>
+    <dt>Backend</dt><dd id="backend">checking…</dd>
+  </dl>
+  <label for="assessment">Assessment / session name</label>
+  <input id="assessment" type="text" maxlength="120" value="Invoice lab">
+  <label for="role">Role</label>
+  <select id="role">
+    <option>Account 1</option><option>Account 2</option><option>Administrator</option><option>Guest</option><option value="__custom">Custom…</option>
+  </select>
+  <input id="custom-role" type="text" maxlength="60" placeholder="Custom role name" hidden>
+  <label for="actor">Actor id (as it appears in owner fields, e.g. alice)</label>
+  <input id="actor" type="text" maxlength="60" placeholder="alice">
+  <button id="start" class="rec">🔴 START LOGGING HTTP ACTIVITY</button>
+  <button id="stop" class="stop" hidden>⏹ STOP &amp; ANALYZE SESSION</button>
+  <p id="msg" role="status"></p>
+  <p class="hint">Only use on systems you own or are authorized to test. Records page fetch/XHR to this origin; secrets are redacted. Nothing is modified or replayed.</p>
+  <script src="popup.js"></script>
+</body>
+</html>

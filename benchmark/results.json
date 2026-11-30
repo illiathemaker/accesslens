@@ -1,0 +1,462 @@
+{
+  "events": 62,
+  "with_policy": {
+    "rows": [
+      {
+        "id": "P01",
+        "what": "BOLA read: invoice of another account",
+        "detected": true,
+        "status": "confirmed",
+        "severity": "high"
+      },
+      {
+        "id": "P02",
+        "what": "BOLA write: modify another account's invoice",
+        "detected": true,
+        "status": "confirmed",
+        "severity": "critical"
+      },
+      {
+        "id": "P03",
+        "what": "BOLA delete: remove another account's invoice",
+        "detected": true,
+        "status": "confirmed",
+        "severity": "critical"
+      },
+      {
+        "id": "P04",
+        "what": "BOLA read: document of another account",
+        "detected": true,
+        "status": "confirmed",
+        "severity": "high"
+      },
+      {
+        "id": "P05",
+        "what": "BOLA read: order (owner key is 'user_id')",
+        "detected": true,
+        "status": "confirmed",
+        "severity": "high"
+      },
+      {
+        "id": "P06",
+        "what": "Vertical escalation: admin API without role check",
+        "detected": true,
+        "status": "confirmed",
+        "severity": "high"
+      },
+      {
+        "id": "P07",
+        "what": "Cross-account data leak: other customers' e-mails",
+        "detected": true,
+        "status": "potential",
+        "severity": "medium"
+      },
+      {
+        "id": "P08",
+        "what": "Secret exposure: cloud key / JWT in a response",
+        "detected": true,
+        "status": "confirmed",
+        "severity": "critical"
+      },
+      {
+        "id": "P09",
+        "what": "Excessive data exposure: password_hash, is_admin",
+        "detected": true,
+        "status": "potential",
+        "severity": "medium"
+      },
+      {
+        "id": "P10",
+        "what": "Unhandled 500 with stack trace",
+        "detected": true,
+        "status": "confirmed",
+        "severity": "high"
+      },
+      {
+        "id": "P11",
+        "what": "CORS: wildcard origin together with credentials",
+        "detected": true,
+        "status": "confirmed",
+        "severity": "critical"
+      },
+      {
+        "id": "P12",
+        "what": "Type confusion: 'qty' accepted as number and string",
+        "detected": true,
+        "status": "potential",
+        "severity": "low"
+      }
+    ],
+    "hard": [
+      {
+        "id": "H1",
+        "what": "BOLA, Account 1 never opened the object (owner read from the response)",
+        "detected": true,
+        "status": "confirmed"
+      },
+      {
+        "id": "H2",
+        "what": "BOLA, object id in the query string",
+        "detected": false,
+        "status": "-"
+      },
+      {
+        "id": "H3",
+        "what": "BOLA, object id in the JSON body",
+        "detected": false,
+        "status": "-"
+      },
+      {
+        "id": "H4",
+        "what": "BOLA on an unguessable UUID resource",
+        "detected": true,
+        "status": "confirmed"
+      }
+    ],
+    "negatives": [
+      {
+        "id": "N01",
+        "what": "Secure invoice read by non-owner (403)",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N02",
+        "what": "Secure document read by non-owner (403)",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N03",
+        "what": "Secure order read by non-owner (403)",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N04",
+        "what": "Secure tickets (own only)",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N05",
+        "what": "Admin audit log done right (403)",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N06",
+        "what": "Config without secrets",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N07",
+        "what": "Profile without internal fields",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N08",
+        "what": "Report with input validation (422)",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N09",
+        "what": "CORS limited to one origin",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N10",
+        "what": "Cart that rejects wrong types (422)",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N11",
+        "what": "Login endpoint issuing its own token",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N12",
+        "what": "Public product catalogue read by both",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N13",
+        "what": "Own data: /api/me and /api/invoices/mine",
+        "clean": true,
+        "reported_as": []
+      }
+    ],
+    "tp": 12,
+    "fn": 0,
+    "fp": 0,
+    "active": 16,
+    "precision": 1.0,
+    "recall": 1.0,
+    "unmatched": [],
+    "informational": [
+      [
+        "UNVERIFIED_SHARED_ACCESS",
+        "insufficient_evidence",
+        "product_1"
+      ],
+      [
+        "PREDICTABLE_IDENTIFIER",
+        "observed",
+        "invoice"
+      ]
+    ],
+    "confirmed_total": 12,
+    "confirmed_wrong": 0
+  },
+  "no_policy": {
+    "rows": [
+      {
+        "id": "P01",
+        "what": "BOLA read: invoice of another account",
+        "detected": true,
+        "status": "potential",
+        "severity": "medium"
+      },
+      {
+        "id": "P02",
+        "what": "BOLA write: modify another account's invoice",
+        "detected": true,
+        "status": "potential",
+        "severity": "high"
+      },
+      {
+        "id": "P03",
+        "what": "BOLA delete: remove another account's invoice",
+        "detected": true,
+        "status": "potential",
+        "severity": "high"
+      },
+      {
+        "id": "P04",
+        "what": "BOLA read: document of another account",
+        "detected": true,
+        "status": "potential",
+        "severity": "medium"
+      },
+      {
+        "id": "P05",
+        "what": "BOLA read: order (owner key is 'user_id')",
+        "detected": true,
+        "status": "potential",
+        "severity": "medium"
+      },
+      {
+        "id": "P06",
+        "what": "Vertical escalation: admin API without role check",
+        "detected": true,
+        "status": "potential",
+        "severity": "medium"
+      },
+      {
+        "id": "P07",
+        "what": "Cross-account data leak: other customers' e-mails",
+        "detected": true,
+        "status": "potential",
+        "severity": "medium"
+      },
+      {
+        "id": "P08",
+        "what": "Secret exposure: cloud key / JWT in a response",
+        "detected": true,
+        "status": "confirmed",
+        "severity": "critical"
+      },
+      {
+        "id": "P09",
+        "what": "Excessive data exposure: password_hash, is_admin",
+        "detected": true,
+        "status": "potential",
+        "severity": "medium"
+      },
+      {
+        "id": "P10",
+        "what": "Unhandled 500 with stack trace",
+        "detected": true,
+        "status": "confirmed",
+        "severity": "high"
+      },
+      {
+        "id": "P11",
+        "what": "CORS: wildcard origin together with credentials",
+        "detected": true,
+        "status": "confirmed",
+        "severity": "critical"
+      },
+      {
+        "id": "P12",
+        "what": "Type confusion: 'qty' accepted as number and string",
+        "detected": true,
+        "status": "potential",
+        "severity": "low"
+      }
+    ],
+    "hard": [
+      {
+        "id": "H1",
+        "what": "BOLA, Account 1 never opened the object (owner read from the response)",
+        "detected": true,
+        "status": "potential"
+      },
+      {
+        "id": "H2",
+        "what": "BOLA, object id in the query string",
+        "detected": false,
+        "status": "-"
+      },
+      {
+        "id": "H3",
+        "what": "BOLA, object id in the JSON body",
+        "detected": false,
+        "status": "-"
+      },
+      {
+        "id": "H4",
+        "what": "BOLA on an unguessable UUID resource",
+        "detected": true,
+        "status": "potential"
+      }
+    ],
+    "negatives": [
+      {
+        "id": "N01",
+        "what": "Secure invoice read by non-owner (403)",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N02",
+        "what": "Secure document read by non-owner (403)",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N03",
+        "what": "Secure order read by non-owner (403)",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N04",
+        "what": "Secure tickets (own only)",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N05",
+        "what": "Admin audit log done right (403)",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N06",
+        "what": "Config without secrets",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N07",
+        "what": "Profile without internal fields",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N08",
+        "what": "Report with input validation (422)",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N09",
+        "what": "CORS limited to one origin",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N10",
+        "what": "Cart that rejects wrong types (422)",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N11",
+        "what": "Login endpoint issuing its own token",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N12",
+        "what": "Public product catalogue read by both",
+        "clean": true,
+        "reported_as": []
+      },
+      {
+        "id": "N13",
+        "what": "Own data: /api/me and /api/invoices/mine",
+        "clean": true,
+        "reported_as": []
+      }
+    ],
+    "tp": 12,
+    "fn": 0,
+    "fp": 0,
+    "active": 16,
+    "precision": 1.0,
+    "recall": 1.0,
+    "unmatched": [],
+    "informational": [
+      [
+        "UNVERIFIED_SHARED_ACCESS",
+        "insufficient_evidence",
+        "product_1"
+      ],
+      [
+        "PREDICTABLE_IDENTIFIER",
+        "observed",
+        "invoice"
+      ]
+    ],
+    "confirmed_total": 4,
+    "confirmed_wrong": 0
+  },
+  "naive_baseline": {
+    "flagged": 15,
+    "tp": 5,
+    "of": 7,
+    "fp": 10,
+    "fp_examples": [
+      "GET /api/invoices/mine",
+      "GET /api/me",
+      "GET /api/products/{id}",
+      "GET /api/secure/invoices/{id}",
+      "GET /api/secure/orders/{id}",
+      "GET /api/secure/tickets"
+    ]
+  },
+  "regression": {
+    "control_regressions": [],
+    "after_regressions": [
+      [
+        "REGRESSION_SECRET_EXPOSURE",
+        "potential",
+        "high"
+      ],
+      [
+        "REGRESSION_TRUST_INCREASE",
+        "potential",
+        "medium"
+      ]
+    ]
+  }
+}
